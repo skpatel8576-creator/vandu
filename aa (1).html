@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Royal Birthday Experience ✨👑</title>
+    <!-- Premium Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Montserrat:wght@300;400;600&family=Alex+Brush&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti & FontAwesome Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #aa771c;
+            --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            --royal-bg: #030207;
+            --card-glass: rgba(18, 12, 32, 0.65);
+            --border-gold: rgba(212, 175, 55, 0.35);
+            --glow-shadow: 0 0 50px rgba(212, 175, 55, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: default;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--royal-bg);
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Particle Background */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Glowing Custom Cursor Trail */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--gold-light);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            box-shadow: 0 0 15px var(--gold-primary);
+            transition: transform 0.1s ease;
+        }
+
+        /* Royal Envelope Unboxing Screen */
+        .unboxing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #150a28 0%, #030207 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s cubic-bezier(0.77, 0, 0.175, 1), transform 1.2s ease;
+        }
+
+        .unboxing-overlay.open {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-10px) scale(1.03);
+        }
+
+        .royal-envelope {
+            width: 280px;
+            height: 200px;
+            background: linear-gradient(145deg, #1f113a, #0d061a);
+            border: 2px solid var(--gold-primary);
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(212, 175, 55, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wax-seal {
+            width: 75px;
+            height: 75px;
+            background: radial-gra7dient(circle, #e63946, #800f2f);
+            border-radius: 50%;
+            border: 3px dashed var(--gold-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 0 10px rgba(255,255,255,0.3);
+            color: var(--gold-light);
+            font-size: 2rem;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(230, 57, 70, 0.5), inset 0 0 10px rgba(255,255,255,0.3); }
+            100% { box-shadow: 0 0 35px rgba(212, 175, 55, 0.8), inset 0 0 15px rgba(255,255,255,0.6); }
+        }
+
+        .unboxing-text {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.4rem;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 35px;
+            letter-spacing: 2px;
+        }
+
+        .tap-btn {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Main Container */
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        /* Header Crown Tag */
+        .royal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid var(--border-gold);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.85rem;
+            color: var(--gold-light);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+            margin-bottom: 25px;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--glow-shadow);
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .hero-sub {
+            font-family: 'Alex Brush', cursive;
+            font-size: 3.2rem;
+            color: #ff758c;
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(255, 117, 140, 0.4);
+        }
+
+        /* Glassmorphism Card Container */
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--border-gold);
+            border-radius: 30px;
+            padding: 40px 35px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 0 30px rgba(212, 175, 55, 0.05);
+            margin-bottom: 40px;
+        }
+
+        /* VIP Countdown Timer */
+        .timer-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--gold-light);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto 10px;
+        }
+
+        .timer-box {
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.4) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 20px;
+            padding: 15px 5px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .timer-box:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+        }
+
+        .timer-num {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .timer-lbl {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* 3D Photo Carousel Frame */
+        .section-heading {
+            text-align: center;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.8rem;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 40px 0 25px;
+            position: relative;
+        }
+
+        .section-heading::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 2px;
+            background: var(--gold-primary);
+            margin: 10px auto 0;
+            box-shadow: 0 0 10px var(--gold-primary);
+        }
+
+        .gallery-3d {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 15px 5px 25px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: var(--gold-primary) transparent;
+        }
+
+        .gallery-item {
+            min-width: 260px;
+            height: 340px;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1.5px solid var(--border-gold);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            scroll-snap-align: center;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03) translateY(-8px);
+            border-color: #ff758c;
+            box-shadow: 0 20px 45px rgba(255, 117, 140, 0.3);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.85) contrast(1.05);
+            transition: filter 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            filter: brightness(1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 25px 15px 15px;
+            background: linear-gradient(0deg, rgba(3, 2, 7, 0.95) 0%, transparent 100%);
+            text-align: center;
+        }
+
+        .gallery-tag {
+            font-family: 'Alex Brush', cursive;
+            font-size: 1.8rem;
+            color: var(--gold-light);
+        }
+
+        /* Luxury Scroll Message Letter */
+        .royal-letter {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 10, 35, 0.85) 0%, rgba(8, 4, 18, 0.95) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: 24px;
+            padding: 40px 30px;
+            margin-top: 30px;
+            box-shadow: inset 0 0 40px rgba(212, 175, 55, 0.05);
+        }
+
+        .letter-quote-mark {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 6rem;
+            color: rgba(212, 175, 55, 0.08);
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .letter-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold-light);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .letter-content {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            line-height: 2;
+            color: #cbd5e1;
+            font-weight: 400;
+        }
+
+        .letter-signature {
+            font-family: 'Alex Brush', cursive;
+            font-size: 2.5rem;
+            color: var(--gold-primary);
+            text-align: right;
+            margin-top: 25px;
+        }
+
+        /* Interactive Royal Music Player Widget */
+        .music-widget {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 900;
+            background: rgba(18, 12, 32, 0.85);
+            border: 1px solid var(--border-gold);
+            backdrop-filter: blur(15px);
+            padding: 12px 22px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .music-widget:hover {
+            transform: scale(1.05);
+            border-color: var(--gold-light);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .music-icon {
+            color: var(--gold-primary);
+            font-size: 1.2rem;
+            animation: spinMusic 4s linear infinite;
+        }
+
+        @keyframes spinMusic {
+            100% { transform: rotate(360deg); }
+        }
+
+        .music-text {
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Grand Celebration Action Button */
+        .action-btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .grand-btn {
+            background: var(--gold-gradient);
+            color: #0d061a;
+            border: none;
+            padding: 20px 50px;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.35);
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grand-btn:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 20px 50px rgba(255, 117, 140, 0.6);
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #fcf6ba 100%);
+            color: #fff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-size: 0.8rem;
+            color: #64748b;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            .hero-title { font-size: 2.2rem; }
+            .hero-sub { font-size: 2.3rem; }
+            .glass-card { padding: 25px 18px; }
+            .timer-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .timer-num { font-size: 1.8rem; }
+            .gallery-item { min-width: 220px; height: 290px; }
+            .grand-btn { padding: 16px 30px; font-size: 0.85rem; }
+        }
+    
+        /* ===== Added Royal Features: Gift, Secret Letter & Cinematic Gallery ===== */
+        .royal-addons{margin:52px auto 10px;display:grid;gap:34px}
+        .addon-heading{color:var(--gold-light);font-family:'Cinzel Decorative',serif;font-size:clamp(1.15rem,3vw,1.65rem);letter-spacing:2px;text-align:center;margin-bottom:10px;text-shadow:0 0 22px rgba(212,175,55,.3)}
+        .addon-subtitle{text-align:center;color:#cbd5e1;font-size:.85rem;line-height:1.8;margin:0 auto 22px;max-width:600px}
+        .gift-stage{min-height:300px;display:grid;place-items:center;border:1px solid var(--border-gold);border-radius:22px;background:radial-gradient(ellipse at center,rgba(128,82,19,.22),rgba(12,8,20,.65) 68%);overflow:hidden;position:relative;padding:28px 16px}
+        .gift-box{width:150px;height:125px;position:relative;margin-top:38px;cursor:pointer;filter:drop-shadow(0 16px 24px rgba(212,175,55,.25));transition:transform .35s ease;animation:giftFloat 3s ease-in-out infinite}
+        .gift-box:hover{transform:translateY(-8px) scale(1.04)}
+        .gift-base{position:absolute;left:0;bottom:0;width:150px;height:94px;border:2px solid #f4d77a;border-radius:5px 5px 12px 12px;background:linear-gradient(115deg,#805313,#d4af37 45%,#8d5d14);box-shadow:inset 0 0 18px rgba(255,255,255,.2)}
+        .gift-base:before{content:"";position:absolute;left:59px;top:0;width:28px;height:100%;background:linear-gradient(90deg,#f8e6a0,#fff1bd,#b38728)}
+        .gift-lid{position:absolute;left:-9px;top:18px;width:168px;height:29px;z-index:2;border:2px solid #f7e6a0;border-radius:6px;background:linear-gradient(100deg,#a87620,#f4dc8c 48%,#9a6819);transform-origin:10% 90%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+        .gift-ribbon{position:absolute;z-index:3;left:61px;top:-5px;width:28px;height:125px;background:linear-gradient(90deg,#f8e6a0,#fff4c8,#b38728);pointer-events:none}
+        .gift-bow{position:absolute;z-index:4;left:51px;top:-21px;width:48px;height:35px;border:8px solid #f3df9b;border-radius:50% 50% 8px 50%;transform:rotate(22deg)}
+        .gift-bow:after{content:"";position:absolute;width:48px;height:35px;left:4px;top:-8px;border:8px solid #d4af37;border-radius:50% 50% 50% 8px;transform:rotate(115deg)}
+        .gift-box.opened{animation:none}.gift-box.opened .gift-lid{transform:translate(-24px,-75px) rotate(-28deg)}.gift-box.opened .gift-bow{opacity:0;transition:opacity .25s}
+        .gift-hint{color:var(--gold-light);margin-top:18px;font-size:.82rem;letter-spacing:1px;text-align:center}
+        .gift-surprise{display:none;max-width:540px;text-align:center;margin:14px auto 0;color:#fff1bd;line-height:1.9;animation:revealUp .8s both}
+        .gift-surprise.show{display:block}.gift-surprise strong{display:block;font:1.4rem 'Alex Brush',cursive;color:var(--gold-light)}
+        @keyframes giftFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+        @keyframes revealUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+        .secret-letter-card{border:1px solid rgba(212,175,55,.42);border-radius:20px;padding:28px 22px;text-align:center;background:linear-gradient(135deg,rgba(33,21,42,.85),rgba(10,8,16,.92));box-shadow:0 18px 45px rgba(0,0,0,.28),inset 0 0 35px rgba(212,175,55,.045)}
+        .secret-seal{width:66px;height:66px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;color:#281607;background:var(--gold-gradient);box-shadow:0 0 28px rgba(212,175,55,.3)}
+        .secret-open-btn{margin-top:18px;border:1px solid #d4af37;color:#f8e8ae;background:rgba(212,175,55,.08);padding:13px 25px;border-radius:40px;font:600 .78rem 'Montserrat',sans-serif;letter-spacing:1.5px;cursor:pointer;transition:.3s}
+        .secret-open-btn:hover{background:var(--gold-gradient);color:#170f08;transform:translateY(-3px)}
+        .secret-modal,.cinema-modal{position:fixed;inset:0;z-index:100001;display:none;place-items:center;padding:20px;background:rgba(2,1,7,.92);backdrop-filter:blur(14px)}
+        .secret-modal.show,.cinema-modal.show{display:grid;animation:fadeIn .35s both}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .secret-paper{width:min(650px,100%);max-height:85vh;overflow:auto;position:relative;padding:42px clamp(22px,6vw,52px);border:1px solid #d4af37;border-radius:8px;color:#3a2814;background:linear-gradient(135deg,#fff4d3,#e8d19a);box-shadow:0 0 70px rgba(212,175,55,.2)}
+        .secret-paper h3{font:1.45rem 'Cinzel Decorative',serif;text-align:center;margin-bottom:22px;color:#765018}
+        .secret-paper p{font:1rem/2 'Playfair Display',serif;margin:0 0 15px}.secret-paper .secret-sign{text-align:right;font:2rem 'Alex Brush',cursive;color:#8b5d1d;margin-top:20px}
+        .addon-close{position:absolute;top:12px;right:14px;border:1px solid rgba(212,175,55,.55);background:rgba(20,12,24,.75);color:#f9e8ad;width:38px;height:38px;border-radius:50%;font-size:1.2rem;cursor:pointer;z-index:2}
+        .secret-paper .addon-close{background:#3b2916;color:#fff0c0}
+        .cinema-content{width:min(900px,100%);position:relative;text-align:center}
+        .cinema-content img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:12px;border:1px solid rgba(212,175,55,.65);box-shadow:0 0 55px rgba(212,175,55,.22)}
+        .cinema-caption{color:#f8e8ae;font:1.5rem 'Alex Brush',cursive;margin-top:15px}
+        .gallery-item,.gallery-item img{cursor:pointer}
+        @media(max-width:600px){.gift-stage{min-height:270px}.secret-letter-card{padding:24px 16px}.secret-paper{padding:42px 22px 28px}.cinema-caption{font-size:1.25rem}}
+
+    
+        .cinema-content{position:relative;width:min(92vw,900px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+        .cinema-content img{display:block;max-width:100%;max-height:76vh;object-fit:contain;border-radius:16px;box-shadow:0 15px 55px rgba(0,0,0,.65)}
+        .cinema-caption{color:var(--gold-light);text-align:center;font-size:1.25rem}
+
+        /* ===== Royal Birthday Video Section (added at the end) ===== */
+        .royal-video-section{margin:48px auto 28px;padding:28px 20px;border:1px solid var(--border-gold);border-radius:24px;background:linear-gradient(135deg,rgba(20,10,35,.88),rgba(8,4,18,.96));box-shadow:0 20px 55px rgba(0,0,0,.45),inset 0 0 30px rgba(212,175,55,.05);text-align:center}
+        .royal-video-frame{width:100%;max-width:760px;margin:22px auto 0;padding:8px;border:1px solid rgba(212,175,55,.55);border-radius:18px;background:rgba(0,0,0,.55);box-shadow:0 0 35px rgba(212,175,55,.14)}
+        .royal-video-frame video{display:block;width:100%;max-height:70vh;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:12px}
+        .royal-video-note{margin:16px auto 0;max-width:620px;color:#cbd5e1;font-size:.82rem;line-height:1.8}
+        @media(max-width:600px){.royal-video-section{padding:24px 14px;margin-top:36px}.royal-video-frame{padding:5px}.royal-video-frame video{aspect-ratio:9/16;max-height:65vh}}
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Gold Dust Particles Background -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Background Audio Element -->
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=piano-moment-114227.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Toggle Floating Widget -->
+    <div class="music-widget" onclick="toggleAudio()">
+        <i class="fa-solid fa-compact-disc music-icon" id="musicIcon"></i>
+        <span class="music-text" id="musicStatus">Play Music 🎵</span>
+    </div>
+
+    <!-- VIP Wax Seal Unboxing Screen -->
+    <div class="unboxing-overlay" id="unboxingOverlay">
+        <div class="envelope-wrapper" onclick="unveilRoyalExperience()">
+            <div class="royal-envelope">
+                <div class="wax-seal">👑</div>
+            </div>
+            <div class="unboxing-text">WISHED BY SANTOSH</div>
+            <div class="tap-btn">✨ Break Seal To Open ✨</div>
+        </div>
+    </div>
+  <!-- Main Content Area -->
+    <div class="main-wrapper">
+        <div style="text-align: center;">
+            <div class="royal-badge">
+                <i class="fa-solid fa-crown" style="color: var(--gold-primary);"></i>
+               SPECIAL BIRTHDAY WISH
+                <i class="fa-solid fa-crown" style="color: var(--gold-primary);"></i>
+            </div>
+        </div>
+
+        <h1 class="hero-title">HAPPY BIRTHDAY</h1>
+        <div class="hero-sub">To My Dearest Bestie Vandita ✨</div>
+
+        <!-- Glassmorphism Container Card -->
+        <div class="glass-card">
+            
+            <!-- Countdown Timer -->
+            <div class="timer-title">⏳ The Royal Countdown ⏳</div>
+            <div class="timer-grid">
+                <div class="timer-box">
+                    <div class="timer-num" id="d">00</div>
+                    <div class="timer-lbl">Days</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-num" id="h">00</div>
+                    <div class="timer-lbl">Hours</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-num" id="m">00</div>
+                    <div class="timer-lbl">Minutes</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-num" id="s">00</div>
+                    <div class="timer-lbl">Seconds</div>
+                </div>
+            </div>
+
+            <!-- 3D Photo Gallery Slider -->
+            <div class="section-heading">Treasured Moments</div>
+            <div class="gallery-3d">
+                <div class="gallery-item">
+                    <img src="pic1.jpeg" alt="Memory 1" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen 💫</div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="pic4.jpeg" alt="Memory 2" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen 🌸</div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="pic2.jpeg" alt="Memory 3" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen ✨</div>
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="pic3.jpeg" alt="Memory 4" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen 🌸 </div>
+                    </div>
+                </div>
+				 <div class="gallery-item">
+                    <img src="pic5.jpeg" alt="Memory 4" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen 🌸</div>
+                    </div>
+                </div>
+				 <div class="gallery-item">
+                    <img src="pic6.jpeg" alt="Memory 4" onerror="this.onerror=null;this.src=\'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23140d20'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%23f6d98b' font-size='54'%3EMemory Photo%3C/text%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' fill='white' font-size='28'%3EReplace image link later%3C/text%3E%3C/svg%3E\'">
+                    <div class="gallery-overlay">
+                        <div class="gallery-tag">birthday Queen 🌸</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Royal Scroll Letter -->
+            <div class="royal-letter">
+                <div class="letter-quote-mark">“</div>
+                <div class="letter-header">
+                    <i class="fa-solid fa-scroll" style="color: var(--gold-primary);"></i>
+                    A Heartfelt Note For You
+                </div>
+                <div class="letter-content">
+                     Some people make ordinary days feel a little
+                     brighter just by being themselves. You are
+                     one of those rare people. I hope this new
+                     year of your life brings you endless smiles,
+                     beautiful surprises and every happiness
+                     your heart wishes for.
+                     Keep shining, keep smiling and never forget how special you are.
+                </div>
+                <div class="letter-signature">Santosh 💕</div>
+            </div>
+
+            <!-- Grand Blast Action -->
+            <div class="action-btn-container">
+                <button class="grand-btn" onclick="triggerGrandFireworks()">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 8px;"></i>
+                    Launch Royal Fireworks
+                </button>
+            </div>
+
+        </div>
+
+
+            <!-- Added Feature 1: Royal Mystery Gift -->
+            <section class="royal-addons" aria-label="Special birthday surprises">
+                <div>
+                    <h2 class="addon-heading">A Royal Mystery Gift 🎁</h2>
+                    <p class="addon-subtitle">Ek chhota sa surprise, sirf aapke liye. Gift box par tap karke apna royal surprise unlock kijiye.</p>
+                    <div class="gift-stage">
+                        <div>
+                            <div class="gift-box" id="royalGift" role="button" tabindex="0" aria-label="Open the royal mystery gift" onclick="openRoyalGift()">
+                                <div class="gift-lid"></div><div class="gift-base"></div><div class="gift-ribbon"></div><div class="gift-bow"></div>
+                            </div>
+                            <div class="gift-hint" id="giftHint">✦ TAP TO UNWRAP ✦</div>
+                            <div class="gift-surprise" id="giftSurprise"><strong>A wish wrapped in gold ✨</strong>May your every tomorrow be brighter than your dreams, your smile never fade, and life keep surprising you with beautiful reasons to be happy. You deserve all the magic in the world. 👑</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Added Feature 3: Hidden Royal Letter -->
+                <div>
+                    <h2 class="addon-heading">A Secret Note, Sealed With Love 💌</h2>
+                    <div class="secret-letter-card">
+                        <div class="secret-seal">♛</div>
+                        <h3 class="addon-heading" style="font-size:1.05rem;margin-bottom:8px;">A Letter Just For You</h3>
+                        <p style="color:#d8d0c2;line-height:1.8;font-size:.88rem;">Some words are too special to be left in the open...</p>
+                        <button class="secret-open-btn" onclick="openSecretLetter()">UNSEAL YOUR LETTER ✨</button>
+                    </div>
+                </div>
+            </section>
+            <!-- Added Feature 4: Cinematic Memory Reveal -->
+            <div class="secret-modal" id="secretLetterModal" role="dialog" aria-modal="true" aria-label="A secret birthday letter" onclick="if(event.target===this)closeAddonModal('secretLetterModal')">
+                <div class="secret-paper">
+                    <button class="addon-close" onclick="closeAddonModal('secretLetterModal')" aria-label="Close letter">×</button>
+                    <h3>To Someone Truly Special</h3>
+                    <p>Dear Bestie,</p>
+                    <p>Some people enter our lives and quietly make everything a little more beautiful. Your kindness, laughter, and the warmth you bring are gifts that deserve to be celebrated every single day.</p>
+                    <p>On your birthday, I wish you endless reasons to smile, courage for every new beginning, and dreams that turn into wonderful realities. May you always be surrounded by people who value you, moments that make your heart happy, and memories worth keeping forever.</p>
+                    <p>Never forget how special you are. Keep shining, keep smiling, and keep being wonderfully you. ✨</p>
+                    <div class="secret-sign">With warm wishes 💛</div>
+                </div>
+            </div>
+            <div class="cinema-modal" id="cinemaModal" role="dialog" aria-modal="true" aria-label="Cinematic photo reveal" onclick="if(event.target===this)closeAddonModal('cinemaModal')">
+                <div class="cinema-content">
+                    <button class="addon-close" onclick="closeAddonModal('cinemaModal')" aria-label="Close photo">×</button>
+                    <img id="cinemaImage" src="" alt="Cinematic memory">
+                    <div class="cinema-caption" id="cinemaCaption">A moment to remember ✨</div>
+                </div>
+            </div>
+
+
+        <!-- Added final feature: Royal Birthday Video -->
+        <section class="royal-video-section" aria-label="Birthday video message">
+            <h2 class="addon-heading">SPECIAL FOR YOU 🎬</h2>
+            
+            <div class="royal-video-frame">
+                <video controls playsinline preload="metadata" poster="">
+                    <source src="video.mp4" type="video/mp4">
+                </video>
+            </div>
+           
+        </section>
+
+        <footer>
+           Developed by Santosh
+        </footer>
+    </div>
+
+    <script>
+        // Custom Cursor Movement
+        const cursor = document.getElementById('cursorDot');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 4 + 'px';
+            cursor.style.top = e.clientY - 4 + 'px';
+        });
+
+        // Unveil Experience Action
+        let isMusicPlaying = false;
+        function unveilRoyalExperience() {
+            const overlay = document.getElementById('unboxingOverlay');
+            overlay.classList.add('open');
+            
+            // Try playing background music automatically
+            playAudio();
+            
+            // Trigger Gold Fireworks Blast
+            triggerGrandFireworks();
+        }
+
+        // Music Player Toggle
+        const audio = document.getElementById('bgMusic');
+        const musicStatus = document.getElementById('musicStatus');
+        const musicIcon = document.getElementById('musicIcon');
+
+        function playAudio() {
+            audio.play().then(() => {
+                isMusicPlaying = true;
+                musicStatus.innerText = "Music Playing 🎶";
+                musicIcon.style.animationPlayState = "running";
+            }).catch(() => {
+                isMusicPlaying = false;
+                musicStatus.innerText = "Play Music 🎵";
+            });
+        }
+
+        function toggleAudio() {
+            if (isMusicPlaying) {
+                audio.pause();
+                isMusicPlaying = false;
+                musicStatus.innerText = "Music Paused ⏸️";
+                musicIcon.style.animationPlayState = "paused";
+            } else {
+                playAudio();
+            }
+        }
+
+        // Countdown Timer Logic (Set Birthday Target)
+        const targetBirthday = new Date("2026-12-17T00:00:00").getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = targetBirthday - now;
+
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('d').innerText = days < 10 ? '0' + days : days;
+                document.getElementById('h').innerText = hours < 10 ? '0' + hours : hours;
+                document.getElementById('m').innerText = minutes < 10 ? '0' + minutes : minutes;
+                document.getElementById('s').innerText = seconds < 10 ? '0' + seconds : seconds;
+            } else {
+                document.getElementById('d').innerText = "00";
+                document.getElementById('h').innerText = "00";
+                document.getElementById('m').innerText = "00";
+                document.getElementById('s').innerText = "00";
+            }
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // Grand Fireworks FX
+        function triggerGrandFireworks() {
+            var duration = 4 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 7,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#d4af37', '#fcf6ba', '#ff758c', '#ffffff']
+                });
+                confetti({
+                    particleCount: 7,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#d4af37', '#fcf6ba', '#ff758c', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Animated Gold Dust Background Canvas
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * -0.6 - 0.2;
+                this.opacity = Math.random() * 0.7 + 0.3;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#d4af37';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 70; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    
+        // ===== Added Royal Feature Scripts =====
+        function openRoyalGift() {
+            const gift = document.getElementById('royalGift');
+            if (gift.classList.contains('opened')) return;
+            gift.classList.add('opened');
+            document.getElementById('giftHint').innerText = '✦ YOUR SURPRISE IS HERE ✦';
+            document.getElementById('giftSurprise').classList.add('show');
+            if (typeof confetti === 'function') confetti({particleCount:120,spread:85,origin:{y:.62},colors:['#d4af37','#fcf6ba','#ffffff','#ffdf8a']});
+        }
+        document.getElementById('royalGift').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRoyalGift(); }
+        });
+        function openSecretLetter() {
+            document.getElementById('secretLetterModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAddonModal(id) {
+            document.getElementById(id).classList.remove('show');
+            if (!document.querySelector('.secret-modal.show,.cinema-modal.show')) document.body.style.overflow = '';
+        }
+        function openCinematicMemory(image, caption) {
+            document.getElementById('cinemaImage').src = image;
+            document.getElementById('cinemaCaption').textContent = caption || 'A moment to remember ✨';
+            document.getElementById('cinemaModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    </script>
+
+<script>
+(function () {
+    function showCinematicPhoto(item) {
+        var image = item.querySelector('img');
+        if (!image) return;
+        var modal = document.getElementById('cinemaModal');
+        var modalImage = document.getElementById('cinemaImage');
+        var caption = document.getElementById('cinemaCaption');
+        if (!modal || !modalImage || !caption) return;
+
+        modalImage.src = image.currentSrc || image.src;
+        modalImage.alt = image.alt || 'Cinematic memory';
+        var tag = item.querySelector('.gallery-tag');
+        caption.textContent = tag ? tag.textContent.trim() : (image.alt || 'A moment to remember ✨');
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    document.addEventListener('click', function (event) {
+        var item = event.target.closest ? event.target.closest('.gallery-3d .gallery-item') : null;
+        if (item) {
+            event.preventDefault();
+            showCinematicPhoto(item);
+        }
+        if (event.target.classList && event.target.classList.contains('cinema-modal')) {
+            closeAddonModal('cinemaModal');
+        }
+        if (event.target.classList && event.target.classList.contains('secret-modal')) {
+            closeAddonModal('secretLetterModal');
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            var cinema = document.getElementById('cinemaModal');
+            var secret = document.getElementById('secretLetterModal');
+            if (cinema && cinema.classList.contains('show')) closeAddonModal('cinemaModal');
+            if (secret && secret.classList.contains('show')) closeAddonModal('secretLetterModal');
+        }
+    });
+
+    // Make the gallery's tap/click affordance explicit on touch devices too.
+    document.querySelectorAll('.gallery-3d .gallery-item').forEach(function (item) {
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+        item.setAttribute('aria-label', 'Open photo in cinematic view');
+        item.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                showCinematicPhoto(item);
+            }
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
